@@ -17,17 +17,16 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v6
 
-      - name: Install additional libraries
-        uses: ./.github/actions/install-packages
-
       - name: Node version ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
 
       - run: npm install
+      # Pinned: the major versions of the generator change its output (7.0.0 needs an
+      # extra package for XML). JSON needs none; 1.6 is the spec Dependency-Track received.
       - name: Create SBOM with CycloneDX
-        run: npx @cyclonedx/cyclonedx-npm -o bom.xml --of=XML
+        run: npx @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 -o bom.json --of=JSON
 
       - name: Get the current project version from package.json
         id: get-version
@@ -41,5 +40,5 @@ jobs:
           apikey: ${{ secrets.DEPENDENCYTRACK_APIKEY }}
           projectname: "Kuzzle Device Manager plugin"
           projectversion: "${{ steps.get-version.outputs.version }}"
-          bomfilename: "./bom.xml"
+          bomfilename: "./bom.json"
           autocreate: true
