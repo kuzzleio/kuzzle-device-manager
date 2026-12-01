@@ -1,0 +1,47 @@
+name: Release workflow
+
+env:
+  NODE_VERSION: "22"
+
+# A GitHub release (or prerelease) is published by semantic-release for each version of the
+# release branches (3-dev, 3-beta, …): its SBOM goes to Dependency-Track under that version.
+on:
+  release:
+    types:
+      - released
+      - prereleased
+
+jobs:
+  publish-sbom-to-dtrack:
+    name: Publish SBOM to Dependency-Track
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v6
+
+      - name: Node version ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - run: npm install
+
+      # Pinned: the major versions of the generator change its output (7.0.0 needs an extra
+      # package for XML). JSON needs none, and Dependency-Track takes the CycloneDX 1.6 spec.
+      - name: Create SBOM with CycloneDX
+        run: npx @cyclonedx/cyclonedx-npm@7.0.1 --spec-version 1.6 -o bom.json --of=JSON
+
+      - name: Get the current project version from package.json
+        id: get-version
+        run: |
+          echo "version=$(jq -r .version package.json)" >> $GITHUB_OUTPUT
+
+      - name: Publish SBOM to Dependency-Track
+        uses: DependencyTrack/gh-upload-sbom@v3.1.0
+        with:
+          serverhostname: ${{ secrets.DEPENDENCYTRACK_HOSTNAME }}
+          apikey: ${{ secrets.DEPENDENCYTRACK_APIKEY }}
+          projectname: "Kuzzle Device Manager plugin"
+          projectversion: "${{ steps.get-version.outputs.version }}"
+          bomfilename: "./bom.json"
+          autocreate: true
