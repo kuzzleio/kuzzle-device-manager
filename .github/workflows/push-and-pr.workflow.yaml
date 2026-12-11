@@ -88,7 +88,7 @@ jobs:
   release-device-manager:
     name: Release package
     runs-on: ubuntu-24.04
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/2-stable' || github.ref == 'refs/heads/2-beta' || github.ref == 'refs/heads/3-beta' || github.ref == 'refs/heads/3-dev' || github.ref == 'refs/heads/2-dev') }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/2-stable' || github.ref == 'refs/heads/2-beta' || github.ref == 'refs/heads/3-beta' || github.ref == 'refs/heads/3-dev' || github.ref == 'refs/heads/2-dev' || github.ref == 'refs/heads/3-stable') }}
     needs: [functional-tests, sonarqube]
     permissions:
       contents: write
@@ -150,5 +150,5 @@ jobs:
           repo: documentation
           github_token: ${{ secrets.ACCESS_TOKEN_CI }}
           workflow_file_name: child_repo.workflow.yml
-          ref: ${{ github.ref_name == '2-stable' && 'master' || 'develop' }}
+          ref: ${{ (github.ref_name == '2-stable' || github.ref_name == '3-stable') && 'master' || 'develop' }}
           client_payload: '{"repo_name":"${{ steps.extract-refs.outputs.repo }}","branch":"${{ github.ref_name }}","version":"${{ steps.extract-refs.outputs.major-version }}"}'
