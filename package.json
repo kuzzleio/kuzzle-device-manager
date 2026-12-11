@@ -14,11 +14,10 @@
     "url": "git+https://github.com/kuzzleio/kuzzle-device-manager.git"
   },
   "scripts": {},
-  "dependencies": {},
   "devDependencies": {
     "@commitlint/cli": "19.6.1",
     "@commitlint/config-conventional": "19.6.0",
     "cz-conventional-changelog": "3.3.0",
-    "semantic-release-config-kuzzle": "1.5.0"
+    "semantic-release-config-kuzzle": "1.11.2"
   }
 }
